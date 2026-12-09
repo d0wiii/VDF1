@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHome — Сучасний «Розумний дім» | Віксюк Владислав 3КН-26б</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           1. КОЛЬОРОВІ ТЕМИ (ТЕМНА ТА ЧИСТА ЯСКРАВА СВІТЛА)
+        ========================================================= */
+        :root {
+            --bg-body: #090e1a;
+            --bg-gradient: radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.14), transparent 42%),
+                           radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.14), transparent 42%);
+            --bg-card: rgba(17, 25, 45, 0.78);
+            --bg-card-solid: #11192d;
+            --bg-nav: rgba(9, 14, 26, 0.88);
+            --bg-inner: rgba(30, 41, 59, 0.6);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #6366f1;
+            --accent-glow: rgba(56, 189, 248, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #f43f5e;
+            --border: rgba(148, 163, 184, 0.18);
+            --shadow: 0 18px 38px -12px rgba(0, 0, 0, 0.55);
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f8fafc;
+            --bg-gradient: radial-gradient(circle at 10% 10%, rgba(14, 165, 233, 0.1), transparent 45%),
+                           radial-gradient(circle at 90% 90%, rgba(99, 102, 241, 0.08), transparent 45%);
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --bg-card-solid: #ffffff;
+            --bg-nav: rgba(255, 255, 255, 0.92);
+            --bg-inner: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #0284c7;
+            --accent-2: #4f46e5;
+            --accent-glow: rgba(2, 132, 199, 0.2);
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #e11d48;
+            --border: #e2e8f0;
+            --shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        body.alarm-triggered {
+            animation: alarmPulse 0.9s infinite alternate;
+        }
+        @keyframes alarmPulse {
+            from { box-shadow: inset 0 0 0px rgba(244, 63, 94, 0); }
+            to { box-shadow: inset 0 0 65px rgba(244, 63, 94, 0.45); }
+        }
+
+        /* =========================================================
+           2. НАВІГАЦІЙНЕ МЕНЮ
+        ========================================================= */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-nav);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulseRing 2s infinite;
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        nav {
+            display: flex;
+            gap: 0.35rem;
+            background: var(--bg-inner);
+            padding: 0.3rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.55rem 1.05rem;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.25s ease;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-main);
+        }
+
+        .nav-btn.active {
+            background: var(--bg-card-solid);
+            color: var(--accent);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .theme-btn {
+            background: var(--bg-inner);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.55rem 0.95rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: all 0.2s ease;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        /* =========================================================
+           3. КОНТЕЙНЕР І ВКЛАДКИ
+        ========================================================= */
+        main {
+            flex: 1;
+            max-width: 1220px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 3rem;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: panelEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes panelEnter {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Вступний банер (Розповідь) */
+        .story-hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 2.3rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .story-hero::after {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -8%;
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+            pointer-events: none;
+        }
+
+        .story-tag {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.12);
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            margin-bottom: 1rem;
+        }
+
+        .story-hero h1 {
+            font-size: clamp(1.75rem, 3vw, 2.45rem);
+            line-height: 1.25;
+            margin-bottom: 1rem;
+        }
+
+        .story-text {
+            color: var(--text-muted);
+            font-size: 1.03rem;
+            line-height: 1.75;
+            max-width: 850px;
+            margin-bottom: 1rem;
+        }
+
+        .story-text:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Блок "Один день у розумному домі" */
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .time-card {
+            background: var(--bg-inner);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.3rem;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .time-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .time-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.45rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .time-card h4 {
+            margin-bottom: 0.5rem;
+            font-size: 1.05rem;
+        }
+
+        .time-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        /* Загальні сітки та картки */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.4rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 1.4rem;
+        }
+
+        @media (max-width: 480px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 0.5rem;
+        }
+
+        .chip {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            background: var(--bg-inner);
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        /* =========================================================
+           4. ІНТЕРАКТИВНІ МІНІ-ТЕСТИ (КЕРУВАННЯ БУДИНКОМ)
+        ========================================================= */
+        .gate-stage {
+            height: 125px;
+            background: var(--bg-inner);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin: 1rem 0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gate-leaf {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(100, 116, 139, 0.35),
+                rgba(100, 116, 139, 0.35) 8px,
+                rgba(71, 85, 105, 0.55) 8px,
+                rgba(71, 85, 105, 0.55) 16px
+            );
+            transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 2;
+        }
+
+        .gate-leaf.left { left: 0; border-right: 3px solid var(--warning); }
+        .gate-leaf.right { right: 0; border-left: 3px solid var(--warning); }
+
+        .gate-stage.is-open .gate-leaf.left { transform: translateX(-88%); }
+        .gate-stage.is-open .gate-leaf.right { transform: translateX(88%); }
+
+        .car-entity {
+            font-size: 2.4rem;
+            z-index: 1;
+            transition: transform 1.1s ease;
+        }
+
+        .gate-stage.is-open .car-entity {
+            transform: scale(1.15);
+        }
+
+        /* Освітлення */
+        .light-stage {
+            background: var(--bg-inner);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            transition: box-shadow 0.35s ease;
+        }
+
+        .light-stage.lit {
+            box-shadow: inset 0 0 35px rgba(250, 204, 21, 0.28);
+        }
+
+        .lamp-svg {
+            width: 52px;
+            height: 52px;
+            transition: all 0.35s ease;
+            color: var(--text-muted);
+        }
+
+        .light-stage.lit .lamp-svg {
+            color: #facc15;
+            filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.85));
+            transform: scale(1.1);
+        }
+
+        /* Клімат */
+        .thermo-readout {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--bg-inner);
+            border-radius: 12px;
+            padding: 0.9rem;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+        }
+
+        .thermo-num {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--accent);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+            margin: 0.5rem 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.72rem 1rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+            margin-top: 0.6rem;
+        }
+
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-outline {
+            background: var(--bg-inner);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        /* Журнал подій */
+        .event-feed {
+            margin-top: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .feed-list {
+            margin-top: 0.8rem;
+            max-height: 165px;
+            overflow-y: auto;
+            font-size: 0.88rem;
+        }
+
+        .feed-item {
+            padding: 0.45rem 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .feed-time {
+            color: var(--accent);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* =========================================================
+           5. ВІДЕОДЕМОНСТРАЦІЯ ТА СКРІНШОТИ
+        ========================================================= */
+        .video-frame {
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #090e1a;
+            box-shadow: var(--shadow);
+        }
+
+        canvas {
+            width: 100%;
+            height: 410px;
+            display: block;
+        }
+
+        .screen-card {
+            padding: 0;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .screen-preview {
+            height: 200px;
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #f8fafc;
+        }
+
+        .win-dots { display: flex; gap: 6px; }
+        .win-dots span { width: 10px; height: 10px; border-radius: 50%; }
+
+        .screen-widget {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 0.85rem;
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+
+        .screen-caption {
+            padding: 1.25rem;
+        }
+
+        /* Модальне вікно */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 300;
+            place-items: center;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open { display: grid; }
+
+        .modal-box {
+            background: var(--bg-card-solid);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            max-width: 620px;
+            width: 100%;
+            padding: 1.8rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+            animation: panelEnter 0.3s ease;
+        }
+
+        /* =========================================================
+           6. ФУТЕР
+        ========================================================= */
+        footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 1.4rem 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        footer strong { color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <!-- ШАПКА ТА НАВІГАЦІЙНЕ МЕНЮ -->
+    <header>
+        <div class="brand">
+            <div class="brand-logo">🏠</div>
+            <div>Smart<span style="color: var(--accent);">Home</span></div>
+            <div class="live-badge">
+                <span class="pulse-dot"></span> Система активна
+            </div>
+        </div>
+
+        <nav id="nav-tabs">
+            <button class="nav-btn active" data-target="tab-story">Про проєкт</button>
+            <button class="nav-btn" data-target="tab-tests">Міні-тести</button>
+            <button class="nav-btn" data-target="tab-video">Відеопоказ</button>
+            <button class="nav-btn" data-target="tab-screens">Скріни сайту</button>
+            <button class="nav-btn" data-target="tab-about">Джерела та автор</button>
+        </nav>
+
+        <button class="theme-btn" id="theme-switch">
+            <span id="theme-emoji">☀️</span>
+            <span id="theme-label">Світла тема</span>
+        </button>
+    </header>
+
+    <main>
+        <!-- =========================================================
+             ВКЛАДКА 1: ПРО ПРОЄКТ (ПРОСТА ТА ЖИВА РОЗПОВІДЬ)
+        ========================================================= -->
+        <section id="tab-story" class="tab-panel active">
+            <div class="story-hero">
+                <span class="story-tag">Тематичний веб-проєкт • Сучасні технології в побуті</span>
+                <h1>Що таке «Розумний дім» і як він змінює наше повсякдення?</h1>
+                <p class="story-text">
+                    Ще десять років тому керування будинком зі смартфона здавалося чимось із фантастичних фільмів. Сьогодні ж <strong>«Розумний дім»</strong> — це набір зручних пристроїв і датчиків, які беруть на себе щоденну рутину: самі вимикають забуте світло, підтримують комфортну температуру в кімнатах, відчиняють ворота перед вашим авто та миттєво попереджають, якщо вдома трапилося щось непередбачуване.
+                </p>
+                <p class="story-text">
+                    Головна ідея цієї технології проста: <strong>дім підлаштовується під ритм життя людини</strong>, а не навпаки. Замість десятка різних пультів і вимикачів ви отримуєте єдину зрозумілу панель керування, яка працює автоматично за вашими звичками та допомагає суттєво економити електроенергію й тепло.
+                </p>
+
+                <!-- Розповідь у форматі сценаріїв дня -->
+                <div class="timeline-grid">
+                    <div class="time-card">
+                        <div class="time-label">🌅 07:30 • РАНОК</div>
+                        <h4>Легке пробудження</h4>
+                        <p>Штори плавно відкриваються, впускаючи денне світло, а система клімат-контролю заздалегідь прогріває ванну кімнату та кухню до комфортних 22°C.</p>
+                    </div>
+                    <div class="time-card">
+                        <div class="time-label">🚗 08:45 • ВИХІД З ДОМУ</div>
+                        <h4>Режим «Нікого немає»</h4>
+                        <p>Одним натисканням вимикається все світло та зайві розетки, опалення переходить в економний режим, а будинок стає під охорону.</p>
+                    </div>
+                    <div class="time-card">
+                        <div class="time-label">🌇 18:20 • ПОВЕРНЕННЯ</div>
+                        <h4>Тепла зустріч</h4>
+                        <p>Коли ви під'їжджаєте до двору, в'їзні ворота відчиняються дистанційно зі смартфона, а на подвір'ї та в коридорі вмикається м'яке підсвічування.</p>
+                    </div>
+                    <div class="time-card">
+                        <div class="time-label">🌙 23:30 • НІЧ</div>
+                        <h4>Спокійний сон</h4>
+                        <p>Двері автоматично блокуються, вмикається нічна охорона периметру, а вентиляція працює тихо, підтримуючи свіже повітря у спальні.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-top">
+                        <h3>💡 Комфорт без зайвих дій</h3>
+                        <span class="chip">Автоматизація</span>
+                    </div>
+                    <p style="color: var(--text-muted); line-height: 1.65; font-size: 0.95rem;">
+                        Світло у коридорі чи ванній вмикається саме, коли ви заходите, і вимикається, коли виходите. Більше не потрібно шукати вимикач у темряві.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <h3>🛡️ Спокій за безпеку</h3>
+                        <span class="chip">Захист 24/7</span>
+                    </div>
+                    <p style="color: var(--text-muted); line-height: 1.65; font-size: 0.95rem;">
+                        Якщо на кухні почне протікати вода або спрацює датчик руху, коли вас немає вдома — ви одразу отримаєте сповіщення на телефон.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <h3>🌱 Розумна економія</h3>
+                        <span class="chip">До -30% витрат</span>
+                    </div>
+                    <p style="color: var(--text-muted); line-height: 1.65; font-size: 0.95rem;">
+                        Будинок не витрачає енергію даремно: батареї не гріють порожні кімнати вдень, а бойлер та техніка працюють за вигідним нічним тарифом.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 2: МІНІ-ТЕСТИ (ІНТЕРАКТИВНЕ КЕРУВАННЯ)
+        ========================================================= -->
+        <section id="tab-tests" class="tab-panel">
+            <div class="card-top" style="margin-bottom: 1.5rem; flex-wrap: wrap;">
+                <div>
+                    <h1 style="margin-bottom: 0.3rem;">Інтерактивні міні-тести будинку</h1>
+                    <p style="color: var(--text-muted);">Поклацайте кнопки нижче, щоб перевірити, як працює віддалене керування ворітьми, світлом, кліматом та охороною.</p>
+                </div>
+                <span class="chip mono" id="watt-badge">Зараз споживає: 120 Вт</span>
+            </div>
+
+            <div class="grid-2">
+                <!-- Тест 1: Ворота -->
+                <div class="card">
+                    <div class="card-top">
+                        <h3>🚗 Віддалене відкриття воріт</h3>
+                        <span class="chip mono" id="gate-badge">ЗАЧИНЕНО</span>
+                    </div>
+                    <div class="gate-stage" id="gate-stage">
+                        <div class="gate-leaf left"></div>
+                        <div class="car-entity">🚘</div>
+                        <div class="gate-leaf right"></div>
+                    </div>
+                    <p style="font-size: 0.88rem; color: var(--text-muted);">
+                        Стан проїзду: <strong id="beam-text" style="color: var(--danger);">Ворота заблоковані</strong>
+                    </p>
+                    <button class="btn" id="btn-gate">Відчинити ворота</button>
+                </div>
+
+                <!-- Тест 2: Освітлення -->
+                <div class="card">
+                    <div class="card-top">
+                        <h3>💡 Світло у вітальні</h3>
+                        <span class="chip mono" id="light-badge">ВИМКНЕНО</span>
+                    </div>
+                    <div class="light-stage" id="light-stage">
+                        <svg class="lamp-svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/>
+                        </svg>
+                        <div style="margin-top: 0.5rem; font-size: 0.88rem; color: var(--text-muted);" id="light-info">
+                            Лампи вимкнені • Витрата: 0 Вт
+                        </div>
+                    </div>
+                    <button class="btn" id="btn-light">Увімкнути світло</button>
+                </div>
+
+                <!-- Тест 3: Клімат-контроль -->
+                <div class="card">
+                    <div class="card-top">
+                        <h3>🌡️ Температура в кімнаті</h3>
+                        <span class="chip mono" id="hvac-badge">КОМФОРТ</span>
+                    </div>
+                    <div class="thermo-readout">
+                        <div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">БАЖАНА</div>
+                            <div class="thermo-num" id="target-temp">22°C</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.78rem; color: var(--text-muted);">ПОВІТРЯ В КІМНАТІ</div>
+                            <div style="font-weight: 700; font-size: 0.95rem;">Вологість 48% • Свіже</div>
+                        </div>
+                    </div>
+                    <input type="range" id="temp-range" min="16" max="30" value="22">
+                    <button class="btn btn-outline" id="btn-eco">Увімкнути економний режим (19°C)</button>
+                </div>
+
+                <!-- Тест 4: Охорона -->
+                <div class="card">
+                    <div class="card-top">
+                        <h3>🛡️ Сигналізація будинку</h3>
+                        <span class="chip mono" id="sec-badge">ЗНЯТО З ОХОРОНИ</span>
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; margin: 1rem 0;">
+                        Перевіряє датчики на дверях та вікнах. Увімкніть охорону, щоб спробувати тестову тривогу.
+                    </p>
+                    <button class="btn" id="btn-arm">Поставити на охорону</button>
+                    <button class="btn btn-danger" id="btn-intrusion" style="display: none;">🚨 Перевірити тривогу (імітація руху)</button>
+                </div>
+            </div>
+
+            <!-- Стрічка подій -->
+            <div class="event-feed">
+                <div class="card-top" style="margin-bottom: 0;">
+                    <h4>📋 Історія ваших дій у реальному часі</h4>
+                    <button onclick="clearFeed()" style="background:none; border:none; color:var(--accent); cursor:pointer; font-size:0.85rem; font-weight:600;">Очистити список</button>
+                </div>
+                <div class="feed-list" id="feed-list"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 3: ВІДЕОПОКАЗ (ПРАЦЮЄ ЗАВЖДИ БЕЗ ІНТЕРНЕТУ)
+        ========================================================= -->
+        <section id="tab-video" class="tab-panel">
+            <div style="margin-bottom: 1.5rem;">
+                <h1>Відеопоказ роботи системи «Розумний дім»</h1>
+                <p style="color: var(--text-muted);">Інтерактивна відеодемонстрація того, як будинок реагує на різні ситуації протягом дня. Натискайте на картки знизу для швидкого переходу.</p>
+            </div>
+
+            <div class="video-frame">
+                <canvas id="demo-video-canvas"></canvas>
+                
+                <!-- Панель керування відео -->
+                <div style="display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1.2rem; background: rgba(15, 23, 42, 0.95); border-top: 1px solid var(--border); color: #f8fafc;">
+                    <button id="vid-play-btn" class="btn" style="width: auto; margin: 0; padding: 0.45rem 1.1rem;">⏸ Пауза</button>
+                    <input type="range" id="vid-seek" min="0" max="150" value="0" style="flex: 1; margin: 0;">
+                    <span id="vid-time" class="mono" style="font-size: 0.85rem; min-width: 95px; text-align: right;">00:00 / 00:15</span>
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-top: 1.5rem;">
+                <div class="card" style="cursor: pointer;" onclick="seekVideo(0)">
+                    <span class="chip mono">00:00 — 00:05</span>
+                    <h4 style="margin: 0.6rem 0 0.4rem;">1. Зв'язок усіх пристроїв</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Головний блок будинку поєднує освітлення, ворота, датчики та клімат в одну мережу.</p>
+                </div>
+                <div class="card" style="cursor: pointer;" onclick="seekVideo(50)">
+                    <span class="chip mono">00:05 — 00:10</span>
+                    <h4 style="margin: 0.6rem 0 0.4rem;">2. Сценарій «Я вдома»</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Автоматичне відкриття воріт, увімкнення м'якого світла та встановлення комфортних 22°C.</p>
+                </div>
+                <div class="card" style="cursor: pointer;" onclick="seekVideo(100)">
+                    <span class="chip mono">00:10 — 00:15</span>
+                    <h4 style="margin: 0.6rem 0 0.4rem;">3. Контроль витрат</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Система рахує спожиту електроенергію та підказує, як зекономити до 30%.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 4: СКРІНИ САЙТУ / ЕКРАНІВ ЗАСТОСУНКУ
+        ========================================================= -->
+        <section id="tab-screens" class="tab-panel">
+            <div style="margin-bottom: 1.5rem;">
+                <h1>Скріни інтерфейсу керування</h1>
+                <p style="color: var(--text-muted);">Приклади екранів мобільного та веб-застосунку. Натисніть на будь-який скріншот, щоб прочитати детальніше.</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="card screen-card" onclick="openScreenModal('Екран обліку електроенергії', 'На цьому екрані власник будинку бачить, скільки електроенергії споживають прилади прямо зараз, як працюють сонячні панелі та чи достатньо заряду в резервному акумуляторі на випадок відключення світла.')">
+                    <div class="screen-preview" style="background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%);">
+                        <div class="win-dots"><span style="background:#f43f5e"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+                        <div class="screen-widget">
+                            <strong>⚡ Електромережа: Стабільна (230 В)</strong><br>
+                            Поточне споживання: 1.4 кВт<br>
+                            Резервна батарея: Заряджена на 95%
+                        </div>
+                        <small style="color: #7dd3fc; font-weight: 600;">🔍 Натисніть для збільшення</small>
+                    </div>
+                    <div class="screen-caption">
+                        <h3>Контроль енергії</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">Скріншот вкладки витрат електроенергії.</p>
+                    </div>
+                </div>
+
+                <div class="card screen-card" onclick="openScreenModal('Екран відеоспостереження та воріт', 'Дозволяє в один дотик відчинити в’їзні ворота кур’єру чи гостям, переглянути відео з камери біля входу та перевірити, чи зачинені всі двері в будинку.')">
+                    <div class="screen-preview" style="background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);">
+                        <div class="win-dots"><span style="background:#f43f5e"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+                        <div class="screen-widget">
+                            <strong>📹 Камера біля воріт (Онлайн)</strong><br>
+                            Статус замків: Усі двері зачинені<br>
+                            Останній вхід: Сьогодні о 18:15
+                        </div>
+                        <small style="color: #a5b4fc; font-weight: 600;">🔍 Натисніть для збільшення</small>
+                    </div>
+                    <div class="screen-caption">
+                        <h3>Безпека та вхід</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">Скріншот керування камерами та воротами.</p>
+                    </div>
+                </div>
+
+                <div class="card screen-card" onclick="openScreenModal('Екран клімату по кімнатах', 'Зручне налаштування температури окремо для кожної кімнати: у вітальні можна зробити тепліше, а у спальні — прохолодніше для комфортного сну.')">
+                    <div class="screen-preview" style="background: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);">
+                        <div class="win-dots"><span style="background:#f43f5e"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+                        <div class="screen-widget">
+                            <strong>🌡️ Вітальня: 22.5°C • Спальня: 19.5°C</strong><br>
+                            Вологість повітря: 48% (Норма)<br>
+                            Режим: Автоматичний комфорт
+                        </div>
+                        <small style="color: #6ee7b7; font-weight: 600;">🔍 Натисніть для збільшення</small>
+                    </div>
+                    <div class="screen-caption">
+                        <h3>Клімат-контроль</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">Скріншот налаштування температури в домі.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 5: ДЖЕРЕЛА ТА АВТОР
+        ========================================================= -->
+        <section id="tab-about" class="tab-panel">
+            <div style="margin-bottom: 1.5rem;">
+                <h1>Автор проєкту та використані джерела</h1>
+                <p style="color: var(--text-muted);">Інформація про розробника веб-сайту та матеріали, використані при підготовці.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-top">
+                        <h3>👨‍💻 Автор проєкту</h3>
+                        <span class="chip">Виконавець</span>
+                    </div>
+                    <div style="line-height: 1.95; font-size: 0.98rem;">
+                        <p><strong>Автор:</strong> Віксюк Владислав</p>
+                        <p><strong>Група:</strong> 3КН-26б</p>
+                        <p><strong>Тема сайту:</strong> «Розумний дім» — сучасні технології комфорту та автоматизації</p>
+                        <p><strong>Використані веб-технології:</strong> HTML5, CSS3 (адаптивна сітка, анімації, світла та темна теми), JavaScript</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <h3>📚 Використані джерела</h3>
+                        <span class="chip">Література та ресурси</span>
+                    </div>
+                    <ul style="padding-left: 1.2rem; line-height: 1.9; color: var(--text-muted); font-size: 0.95rem;">
+                        <li>
+                            <a href="https://www.home-assistant.io/" target="_blank" style="color: var(--accent); font-weight: 600;">Home Assistant</a> — огляд можливостей сучасної платформи для об'єднання розумних пристроїв.
+                        </li>
+                        <li>
+                            <a href="https://csa-iot.org/all-solutions/matter/" target="_blank" style="color: var(--accent); font-weight: 600;">Matter Smart Home Standard</a> — інформація про єдиний стандарт сумісності розумної техніки.
+                        </li>
+                        <li>
+                            <a href="https://ajax.systems/ua/" target="_blank" style="color: var(--accent); font-weight: 600;">Ajax Systems</a> — приклади сучасних систем охорони, захисту від потопу та розумного керування живленням.
+                        </li>
+                        <li>
+                            <a href="https://developer.mozilla.org/uk/docs/Web" target="_blank" style="color: var(--accent); font-weight: 600;">MDN Web Docs</a> — довідник із розробки інтерфейсів та CSS-анімацій.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- МОДАЛЬНЕ ВІКНО ДЛЯ СКРІНІВ -->
+    <div class="modal-backdrop" id="screen-modal">
+        <div class="modal-box">
+            <span class="chip" style="margin-bottom: 0.7rem; display: inline-block;">ОПИС ІНТЕРФЕЙСУ</span>
+            <h2 id="m-title" style="margin-bottom: 0.8rem;">Заголовок</h2>
+            <p id="m-desc" style="color: var(--text-muted); line-height: 1.65; margin-bottom: 1.4rem;"></p>
+            <button class="btn" onclick="closeScreenModal()">Зрозуміло, закрити</button>
+        </div>
+    </div>
+
+    <!-- НИЖНІЙ КОЛОНТИТУЛ -->
+    <footer>
+        © 2026 Веб-проєкт на тему «Розумний дім» • Виконав: <strong>Віксюк Владислав (3КН-26б)</strong>
+    </footer>
+
+    <script>
+        /* =========================================================
+           1. ПЕРЕМИКАННЯ ВКЛАДОК
+        ========================================================= */
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const panels = document.querySelectorAll('.tab-panel');
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navBtns.forEach(b => b.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.target).classList.add('active');
+
+                if (btn.dataset.target === 'tab-video') {
+                    renderDemoFrame();
+                }
+            });
+        });
+
+        /* =========================================================
+           2. ПЕРЕМИКАННЯ ТЕМИ (ТЕМНА / СВІТЛА)
+        ========================================================= */
+        const themeSwitch = document.getElementById('theme-switch');
+        const themeEmoji = document.getElementById('theme-emoji');
+        const themeLabel = document.getElementById('theme-label');
+
+        themeSwitch.addEventListener('click', () => {
+            const root = document.documentElement;
+            const isDark = root.getAttribute('data-theme') === 'dark';
+            root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            themeEmoji.textContent = isDark ? '🌙' : '☀️';
+            themeLabel.textContent = isDark ? 'Темна тема' : 'Світла тема';
+        });
+
+        /* =========================================================
+           3. ЖУРНАЛ ДІЙ КОРИСТУВАЧА
+        ========================================================= */
+        const feedList = document.getElementById('feed-list');
+
+        function addFeed(text) {
+            const now = new Date().toLocaleTimeString('uk-UA');
+            const item = document.createElement('div');
+            item.className = 'feed-item';
+            item.innerHTML = `<span class="feed-time">[${now}]</span> <span>${text}</span>`;
+            feedList.prepend(item);
+        }
+
+        function clearFeed() {
+            feedList.innerHTML = '';
+            addFeed('Історію дій очищено.');
+        }
+
+        addFeed('Система «Розумний дім» готова до тестування.');
+
+        /* =========================================================
+           4. МІНІ-ТЕСТИ ПРИСТРОЇВ
+        ========================================================= */
+        let baseWatts = 120;
+        let lightWatts = 0;
+        let hvacWatts = 0;
+
+        function updateWatts() {
+            const total = baseWatts + lightWatts + hvacWatts;
+            document.getElementById('watt-badge').textContent = `Зараз споживає: ${total} Вт`;
+        }
+
+        // --- Ворота ---
+        let gateOpen = false;
+        const gateStage = document.getElementById('gate-stage');
+        const gateBadge = document.getElementById('gate-badge');
+        const beamText = document.getElementById('beam-text');
+        const btnGate = document.getElementById('btn-gate');
+
+        btnGate.addEventListener('click', () => {
+            gateOpen = !gateOpen;
+            if (gateOpen) {
+                gateStage.classList.add('is-open');
+                gateBadge.textContent = 'ВІДЧИНЕНО';
+                gateBadge.style.color = '#10b981';
+                beamText.textContent = 'Проїзд вільний';
+                beamText.style.color = '#10b981';
+                btnGate.textContent = 'Зачинити ворота';
+                addFeed('🚗 В’їзні ворота відчинено дистанційно.');
+            } else {
+                gateStage.classList.remove('is-open');
+                gateBadge.textContent = 'ЗАЧИНЕНО';
+                gateBadge.style.color = '';
+                beamText.textContent = 'Ворота заблоковані';
+                beamText.style.color = '#f43f5e';
+                btnGate.textContent = 'Відчинити ворота';
+                addFeed('🚗 В’їзні ворота зачинено та заблоковано.');
+            }
+        });
+
+        // --- Освітлення ---
+        let lightOn = false;
+        const lightStage = document.getElementById('light-stage');
+        const lightBadge = document.getElementById('light-badge');
+        const lightInfo = document.getElementById('light-info');
+        const btnLight = document.getElementById('btn-light');
+
+        btnLight.addEventListener('click', () => {
+            lightOn = !lightOn;
+            lightWatts = lightOn ? 65 : 0;
+            updateWatts();
+
+            if (lightOn) {
+                lightStage.classList.add('lit');
+                lightBadge.textContent = 'УВІМКНЕНО';
+                lightBadge.style.color = '#f59e0b';
+                lightInfo.textContent = 'Лампи світять • Витрата: 65 Вт';
+                btnLight.textContent = 'Вимкнути світло';
+                addFeed('💡 Світло у вітальні увімкнено.');
+            } else {
+                lightStage.classList.remove('lit');
+                lightBadge.textContent = 'ВИМКНЕНО';
+                lightBadge.style.color = '';
+                lightInfo.textContent = 'Лампи вимкнені • Витрата: 0 Вт';
+                btnLight.textContent = 'Увімкнути світло';
+                addFeed('💡 Світло у вітальні вимкнено.');
+            }
+        });
+
+        // --- Клімат ---
+        const tempRange = document.getElementById('temp-range');
+        const targetTemp = document.getElementById('target-temp');
+        const hvacBadge = document.getElementById('hvac-badge');
+        const btnEco = document.getElementById('btn-eco');
+
+        function applyTemp(val) {
+            targetTemp.textContent = `${val}°C`;
+            if (val > 22) {
+                hvacBadge.textContent = 'ОБІГРІВ';
+                hvacBadge.style.color = '#f59e0b';
+                hvacWatts = (val - 22) * 80;
+            } else if (val < 20) {
+                hvacBadge.textContent = 'ЕКОНОМІЯ';
+                hvacBadge.style.color = '#38bdf8';
+                hvacWatts = 35;
+            } else {
+                hvacBadge.textContent = 'КОМФОРТ';
+                hvacBadge.style.color = '#10b981';
+                hvacWatts = 0;
+            }
+            updateWatts();
+        }
+
+        tempRange.addEventListener('input', (e) => applyTemp(Number(e.target.value)));
+        tempRange.addEventListener('change', (e) => {
+            addFeed(`🌡️ Встановлено температуру в кімнаті: ${e.target.value}°C.`);
+        });
+
+        btnEco.addEventListener('click', () => {
+            tempRange.value = 19;
+            applyTemp(19);
+            addFeed('🌱 Увімкнено економний режим опалення (19°C).');
+        });
+
+        // --- Охорона ---
+        let armed = false;
+        const secBadge = document.getElementById('sec-badge');
+        const btnArm = document.getElementById('btn-arm');
+        const btnIntrusion = document.getElementById('btn-intrusion');
+
+        btnArm.addEventListener('click', () => {
+            armed = !armed;
+            document.body.classList.remove('alarm-triggered');
+            if (armed) {
+                secBadge.textContent = 'ПІД ОХОРОНОЮ';
+                secBadge.style.color = '#10b981';
+                btnArm.textContent = 'Зняти з охорони';
+                btnIntrusion.style.display = 'block';
+                addFeed('🛡️ Будинок поставлено під охорону.');
+            } else {
+                secBadge.textContent = 'ЗНЯТО З ОХОРОНИ';
+                secBadge.style.color = '';
+                btnArm.textContent = 'Поставити на охорону';
+                btnIntrusion.style.display = 'none';
+                addFeed('🛡️ Охорону будинку вимкнено.');
+            }
+        });
+
+        btnIntrusion.addEventListener('click', () => {
+            document.body.classList.add('alarm-triggered');
+            secBadge.textContent = 'ТРИВОГА!';
+            secBadge.style.color = '#f43f5e';
+            addFeed('🚨 УВАГА! Спрацював датчик руху в коридорі!');
+        });
+
+        /* =========================================================
+           5. ВІДЕОПОКАЗ НА CANVAS (ГАРАНТОВАНО ПРАЦЮЄ ЗАВЖДИ)
+        ========================================================= */
+        const vCanvas = document.getElementById('demo-video-canvas');
+        const vCtx = vCanvas.getContext('2d');
+        const vidPlayBtn = document.getElementById('vid-play-btn');
+        const vidSeek = document.getElementById('vid-seek');
+        const vidTime = document.getElementById('vid-time');
+
+        let vidPlaying = true;
+        let vidTick = 0;
+
+        vidPlayBtn.addEventListener('click', () => {
+            vidPlaying = !vidPlaying;
+            vidPlayBtn.textContent = vidPlaying ? '⏸ Пауза' : '▶ Відтворити';
+        });
+
+        vidSeek.addEventListener('input', (e) => {
+            vidTick = Number(e.target.value);
+            renderDemoFrame();
+        });
+
+        function seekVideo(tick) {
+            vidTick = tick;
+            vidSeek.value = tick;
+            vidPlaying = true;
+            vidPlayBtn.textContent = '⏸ Пауза';
+            renderDemoFrame();
+        }
+
+        function renderDemoFrame() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = vCanvas.getBoundingClientRect();
+            if (rect.width === 0) return;
+
+            vCanvas.width = rect.width * dpr;
+            vCanvas.height = rect.height * dpr;
+            vCtx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+
+            vCtx.fillStyle = '#090e1a';
+            vCtx.fillRect(0, 0, w, h);
+
+            // Декоративна сітка
+            vCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+            vCtx.lineWidth = 1;
+            for (let x = 0; x < w; x += 40) {
+                vCtx.beginPath(); vCtx.moveTo(x, 0); vCtx.lineTo(x, h); vCtx.stroke();
+            }
+            for (let y = 0; y < h; y += 40) {
+                vCtx.beginPath(); vCtx.moveTo(0, y); vCtx.lineTo(w, y); vCtx.stroke();
+            }
+
+            let sceneTitle = '';
+            let sceneSub = '';
+            let accent = '#38bdf8';
+
+            if (vidTick < 50) {
+                sceneTitle = 'КРОК 1: ЄДИНИЙ ЦЕНТР КЕРУВАННЯ БУДИНКОМ';
+                sceneSub = 'Смартфон об’єднує світло, ворота, опалення та камери в одному додатку';
+                accent = '#38bdf8';
+            } else if (vidTick < 100) {
+                sceneTitle = 'КРОК 2: АВТОМАТИЧНИЙ СЦЕНАРІЙ «Я ВДОМА»';
+                sceneSub = 'Ворота відчиняються • Світло вмикається • Температура стає 22°C';
+                accent = '#10b981';
+            } else {
+                sceneTitle = 'КРОК 3: ЕКОНОМІЯ ТА БЕЗПЕКА 24/7';
+                sceneSub = 'Зменшення витрат на комунальні послуги до 30% та захист від протікань';
+                accent = '#818cf8';
+            }
+
+            const cx = w / 2;
+            const cy = h / 2 - 20;
+            const pulse = 52 + Math.sin(vidTick * 0.25) * 10;
+
+            vCtx.beginPath();
+            vCtx.arc(cx, cy, pulse + 24, 0, Math.PI * 2);
+            vCtx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+            vCtx.lineWidth = 2;
+            vCtx.stroke();
+
+            vCtx.beginPath();
+            vCtx.arc(cx, cy, pulse, 0, Math.PI * 2);
+            vCtx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+            vCtx.fill();
+            vCtx.strokeStyle = accent;
+            vCtx.lineWidth = 3;
+            vCtx.stroke();
+
+            const items = ['💡 Світло', '🚗 Ворота', '🌡️ Клімат', '🛡️ Охорона'];
+            items.forEach((label, i) => {
+                const angle = (vidTick * 0.035) + (i * Math.PI / 2);
+                const nx = cx + Math.cos(angle) * 125;
+                const ny = cy + Math.sin(angle) * 75;
+
+                vCtx.beginPath();
+                vCtx.moveTo(cx, cy);
+                vCtx.lineTo(nx, ny);
+                vCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                vCtx.lineWidth = 1.5;
+                vCtx.stroke();
+
+                vCtx.fillStyle = '#11192d';
+                vCtx.strokeStyle = accent;
+                vCtx.lineWidth = 2;
+                vCtx.beginPath();
+                vCtx.roundRect(nx - 48, ny - 15, 96, 30, 8);
+                vCtx.fill();
+                vCtx.stroke();
+
+                vCtx.fillStyle = '#f8fafc';
+                vCtx.font = 'bold 12px Inter, sans-serif';
+                vCtx.textAlign = 'center';
+                vCtx.fillText(label, nx, ny + 4);
+            });
+
+            vCtx.fillStyle = '#ffffff';
+            vCtx.font = 'bold 14px Inter, sans-serif';
+            vCtx.textAlign = 'center';
+            vCtx.fillText('SMART HOME', cx, cy + 5);
+
+            // Підпис знизу
+            vCtx.fillStyle = 'rgba(17, 25, 45, 0.9)';
+            vCtx.fillRect(20, h - 76, w - 40, 58);
+            vCtx.strokeStyle = accent;
+            vCtx.lineWidth = 1.5;
+            vCtx.strokeRect(20, h - 76, w - 40, 58);
+
+            vCtx.fillStyle = accent;
+            vCtx.font = 'bold 13px Inter, sans-serif';
+            vCtx.textAlign = 'left';
+            vCtx.fillText(sceneTitle, 36, h - 50);
+
+            vCtx.fillStyle = '#cbd5e1';
+            vCtx.font = '13px Inter, sans-serif';
+            vCtx.fillText(sceneSub, 36, h - 29);
+
+            const sec = Math.floor(vidTick / 10);
+            vidTime.textContent = `00:${sec.toString().padStart(2, '0')} / 00:15`;
+        }
+
+        setInterval(() => {
+            if (vidPlaying && document.getElementById('tab-video').classList.contains('active')) {
+                vidTick = (vidTick + 1) % 151;
+                vidSeek.value = vidTick;
+                renderDemoFrame();
+            }
+        }, 100);
+
+        /* =========================================================
+           6. МОДАЛЬНЕ ВІКНО ДЛЯ СКРІНІВ
+        ========================================================= */
+        const screenModal = document.getElementById('screen-modal');
+        function openScreenModal(title, desc) {
+            document.getElementById('m-title').textContent = title;
+            document.getElementById('m-desc').textContent = desc;
+            screenModal.classList.add('open');
+        }
+        function closeScreenModal() {
+            screenModal.classList.remove('open');
+        }
+    </script>
+</body>
+</html>
